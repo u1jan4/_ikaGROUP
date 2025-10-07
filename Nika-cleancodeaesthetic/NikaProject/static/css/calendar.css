@@ -1,0 +1,574 @@
+/* Common Variables */
+:root {
+  --cell-height: 120px;
+  --badge-size: 12px;
+  --sticky-bg: #f8f9fa;
+  --main-blue: #0d6efd;
+  --main-border: #dee2e6;
+  --hover-bg: #e9ecef;
+  --main-orange: #FF9B00;
+  --border-radius-standard: 8px;
+}
+
+/* Container */
+.container {
+    margin: 0;
+    max-width: 100%;
+}
+
+/* Shared Layout Components */
+.therapist-day-container,
+.day-schedule-container {
+  overflow-x: auto;
+  height: 80vh;
+  overflow-y: auto;
+  margin-top: 20px;
+}
+
+.therapist-day-table,
+.day-schedule-table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+.therapist-day-table .time-column {
+    width: 10%;
+}
+.col-md-3 {
+    width: 20% !important;
+}
+.col-md-9 {
+    width: 80% !important;
+}
+
+/* Sticky Time Column - used in both views */
+.time-column {
+  width: 80px;
+  min-width: 80px;
+  background-color: var(--sticky-bg);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+.time-cell {
+  text-align: center;
+  font-weight: 500;
+  background-color: var(--sticky-bg);
+  height: var(--cell-height);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+/* Shadow for better visual separation */
+.time-column::after,
+.time-cell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 4px;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0,0,0,0.1), rgba(0,0,0,0));
+}
+
+/* Therapist column styles */
+.therapist-column {
+  width: 100px;
+  min-width: 100px;
+  text-align: center;
+  vertical-align: middle;
+  position: relative;
+}
+
+.therapist-name {
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+/* Color badge used in multiple places */
+.therapist-color-badge,
+.minimal-color-badge {
+  width: var(--badge-size);
+  height: var(--badge-size);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.therapist-color-badge {
+  margin-top: 3px;
+}
+
+.minimal-color-badge {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  margin-right: 4px;
+  transition: box-shadow 0.1s;
+}
+
+.minimal-color-badge:hover {
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.28);
+}
+
+/* Appointment cell and appointment styling */
+.appointment-cell {
+  position: relative;
+  height: var(--cell-height);
+  padding: 0;
+  vertical-align: top;
+}
+
+.appointment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 1px;
+  padding: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: black;
+  z-index: 1;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+.appointment-title {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: black;
+}
+
+/* Clickable cells */
+.clickable-cell {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.clickable-cell:hover {
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.clickable-cell::before {
+  content: "+";
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  color: var(--main-blue);
+  opacity: 0;
+  height: 100%;
+  transition: opacity 0.2s;
+}
+
+.clickable-cell:hover::before {
+  opacity: 0.5;
+}
+
+/* Color picker */
+.color-picker-popup {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+  position: absolute;
+  z-index: 10000;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+}
+
+.color-picker-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #eee;
+  margin: 2px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.10);
+  outline: none;
+}
+
+.color-picker-swatch:hover {
+  border-color: var(--main-blue);
+  box-shadow: 0 0 0 2px rgba(13,110,253,0.33);
+}
+
+/* Status indicators */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* Status color line - vertical */
+.status-color-line {
+  width: 6px;
+  height: 22px;
+  display: inline-block;
+  margin-right: 8px;
+  border-radius: 4px;
+  background-color: currentColor;
+}
+
+/* Status legends */
+.status-legend-horizontal,
+.status-legend-vertical {
+  padding: 8px;
+  border-radius: 4px;
+  background-color: var(--sticky-bg);
+}
+
+.status-legend-horizontal {
+  display: flex;
+  flex-direction: row;
+  gap: 28px; /* Larger gap between legend items */
+  align-items: flex-start;
+  padding: 8px 0 0 0;
+}
+
+.status-legend-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 0;
+  padding: 4px 0 0 0;
+}
+
+/* Status legend item: colored line and label */
+.status-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 0;
+}
+
+/* Therapist sidebar custom layout */
+.therapist-status-headings {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.therapist-status-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 60px; /* Increased gap between therapist and status legend columns */
+}
+
+.therapist-legend-column {
+  flex: 1 1 0;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+
+
+.status-legend-column {
+  flex: 1 1 0;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.status-legend-heading {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  color: #444;
+  font-weight: 600;
+}
+
+/* Therapist legend container: vertical for single therapist, can be horizontal for multiple if needed */
+#color-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+.therapist-heading {
+  margin-bottom: 12px;  /* Increased gap */
+  font-size: 1.07rem;
+  color: #444;
+  font-weight: 600;
+}
+
+/* Therapist legend row: keep items on one line, prevent wrapping */
+.therapist-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0 !important;
+  white-space: nowrap;
+  width: 100%;
+}
+
+/* Therapist name: do not wrap, ellipsis if too long */
+.therapist-legend-name {
+  font-size: 1rem;
+  color: #444;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
+  display: inline-block;
+}
+
+/* Therapist color badge: keep perfect circle and prevent flex compressing */
+.therapist-legend-badge {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: box-shadow 0.1s;
+  flex: 0 0 20px;
+}
+
+/* Optionally: remove margin-bottom so badges don't stack below names */
+#color-legend .minimal-legend-row {
+  margin-bottom: 0 !important;
+}
+
+/* Minimal card styles */
+.minimal-card {
+  border: none;
+  box-shadow: none;
+  background: var(--minimal-bg, #fff);
+}
+
+.minimal-legend-row {
+  font-size: 1rem;
+}
+
+.minimal-title {
+  font-weight: 500;
+  color: var(--minimal-border, var(--main-blue));
+}
+
+.minimal-text {
+  color: var(--minimal-label, #212529);
+  font-size: 1.03rem;
+}
+
+.minimal-hint {
+  font-size: 0.91rem;
+  color: var(--minimal-muted, #6c757d);
+}
+
+.minimal-hr {
+  border-color: var(--minimal-border, var(--main-blue));
+  opacity: 0.2;
+}
+
+.minimal-label {
+  color: var(--minimal-label, #212529);
+  font-weight: 400;
+  font-size: 0.99rem;
+  padding-left: 0.2em;
+}
+
+/* Calendar styles */
+#calendar {
+  margin-top: 1rem;
+}
+
+.fc-event-title {
+  font-weight: 500;
+}
+
+/* Form controls */
+.form-check-input.blue-checkbox:checked {
+  background-color: var(--minimal-blue, var(--main-blue));
+  border-color: var(--minimal-blue, var(--main-blue));
+}
+
+.form-check-input.blue-checkbox {
+  accent-color: var(--minimal-blue, var(--main-blue));
+}
+
+/* Utility classes */
+.no-therapists-message {
+  color: #6c757d;
+  font-style: italic;
+}
+
+#django-data {
+  display: none;
+}
+
+/* === FLATPICKR CUSTOMIZATION === */
+/* FULLY IDENTICAL to style.css: Orange border, orange accents, rounded corners everywhere */
+.flatpickr-calendar {
+  border: 3px solid var(--main-orange) !important;
+  border-radius: var(--border-radius-standard) !important;
+  background: #fff !important;
+  box-shadow: 0px 4px 10px rgba(255, 155, 0, 0.2) !important;
+}
+.flatpickr-calendar.hasTime .flatpickr-time {
+  border: 2px solid var(--main-orange) !important;
+  border-radius: 10px !important;
+}
+.noCalendar {
+  border: none !important;
+}
+.flatpickr-months .flatpickr-month,
+span.flatpickr-weekday,
+.flatpickr-weekdays,
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  background: var(--main-orange) !important;
+  color: #fff !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  fill:black !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+  background: var(--main-orange) !important;
+  color: #fff !important;
+}
+.flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+  padding-top: 10px !important;
+}
+.flatpickr-day.selected,
+.flatpickr-day.selected:focus,
+.flatpickr-day.selected:hover,
+.flatpickr-day.selected.prevMonthDay,
+.flatpickr-day.selected.nextMonthDay {
+  background: var(--main-orange) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  border-color: var(--main-orange) !important;
+}
+.flatpickr-day.today {
+  border-color: var(--main-orange) !important;
+}
+.flatpickr-day:hover, .flatpickr-day:focus {
+  background: #ffe5b4 !important;
+}
+.flatpickr-calendar input[type="number"],
+.flatpickr-calendar select {
+  box-shadow: none !important;
+  border-radius: var(--border-radius-standard) !important;
+  border: 1.5px solid var(--main-orange) !important;
+}
+.flatpickr-current-month input.cur-year,
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  color: rgba(0, 0, 0, 0.54) !important;
+}
+.flatpickr-current-month,
+.flatpickr-month {
+  padding: 5px !important;
+  height: 50px !important;
+}
+/* Make sure dropdowns and year pickers use orange border when focused */
+.flatpickr-calendar input[type="number"]:focus,
+.flatpickr-calendar select:focus {
+  border-color: var(--main-orange) !important;
+  outline: none !important;
+}
+/* Orange border for calendar popup arrow */
+.flatpickr-calendar.arrowTop:before,
+.flatpickr-calendar.arrowBottom:before {
+  border-top-color: var(--main-orange) !important;
+  border-bottom-color: var(--main-orange) !important;
+}
+/* Orange highlight for time picker active elements */
+.flatpickr-time .flatpickr-am-pm.selected,
+.flatpickr-time .numInput:focus {
+  background: var(--main-orange) !important;
+  color: #fff !important;
+  border-radius: var(--border-radius-standard) !important;
+}
+.flatpickr-time .numInputWrapper span.arrowUp:after {
+  border-bottom-color: var(--main-orange) !important;
+}
+.flatpickr-time .numInputWrapper span.arrowDown:after {
+  border-top-color: var(--main-orange) !important;
+}
+
+/* If Flatpickr is inside a modal or popup, enforce border there too */
+.flatpickr-calendar.open {
+  border: 3px solid var(--main-orange) !important;
+  border-radius: var(--border-radius-standard) !important;
+}
+
+/* End Flatpickr block */
+
+/* Date picker button */
+.fc-datePicker-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.fc-datePicker-button:hover {
+  background-color: #0b5ed7 !important;
+}
+
+.fc-toolbar .fc-datePicker-button {
+  display: inline-block !important;
+  vertical-align: middle;
+  order: 4;
+}
+
+/* Hidden input for date picker */
+#calendar-date-picker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border: none;
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+}
+
+/* Toolbar layout */
+.fc-header-toolbar .fc-toolbar-chunk,
+.fc-header-toolbar .fc-left {
+  display: flex !important;
+  align-items: center;
+}
+
+.fc-header-toolbar .fc-toolbar-chunk {
+  flex-wrap: nowrap;
+}
+
+.fc-header-toolbar .fc-left {
+  gap: 2px;
+}
+
+/* Make weekday headers plain black text, no underline or pointer cursor */
+.fc-col-header-cell-cushion,
+.fc-col-header-cell-cushion:visited,
+.fc-col-header-cell-cushion:active,
+.fc-col-header-cell-cushion:hover {
+  color: #000 !important;
+  text-decoration: none !important;
+  cursor: default !important;
+}
+
+.fc-col-header-cell a {
+  pointer-events: none !important;
+  color: #000 !important;
+  text-decoration: none !important;
+  cursor: default !important;
+}

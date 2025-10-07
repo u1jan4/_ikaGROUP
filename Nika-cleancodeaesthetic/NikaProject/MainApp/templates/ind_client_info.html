@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Klients {{ client.name }} {{ client.surname }}{% endblock %}
+
+{% block content %}
+<button class="back-arrow-circle" onclick="window.history.back();">
+  <i class="fa-duotone fa-solid fa-circle-chevron-left" style="--fa-primary-color: #ffffff; --fa-secondary-color: #6c757d;"></i>
+</button>
+
+    <h2>Klienta detaļas</h2>
+
+    <div class="form-section">
+        <div class="client-details-container">
+            <div class="client-detail-column">
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Vārds:</span>
+                    <div class="client-detail-value">{{ client.name }}</div>
+                </div>
+
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Tālruņa numurs:</span>
+                    <div class="client-detail-value">{{ client.phone }}</div>
+                </div>
+
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Personas kods:</span>
+                    <div class="client-detail-value">{{ client.personal_code|default:"Nav norādīts" }}</div>
+                </div>
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Terapeits:</span>
+                    <div class="client-detail-value">{{ client.assigned_therapist }}</div>
+                </div>
+
+            </div>
+
+            <div class="client-detail-column">
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Uzvārds:</span>
+                    <div class="client-detail-value">{{ client.surname }}</div>
+                </div>
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Dzimšanas gads:</span>
+                    <div class="client-detail-value">{{ client.birthyear|default:"Nav norādīts" }}</div>
+                </div>
+
+
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Diagnoze:</span>
+                    <div class="client-detail-value">{{ client.diagnosis|default:"Nav norādīts" }}</div>
+                </div>
+
+
+                {% if client.assigned_extra_therapist %}
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Papildu terapeits:</span>
+                    <div class="client-detail-value">{{ client.assigned_extra_therapist }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="client-description-group">
+            <span class="client-detail-label">Apraksts:</span>
+            <div class="client-detail-value">{{ client.description|default:"Nav norādīts" }}</div>
+        </div>
+        <div class="client-actions">
+            <a class="button" href="{% url 'ind_klients_mainit' client.id %}">Labot klienta datus</a>
+        </div>
+    </div>
+
+
+    <h2>Klienta statistika</h2>
+    <div class="form-section">
+        <div class="client-details-container">
+            <div class="client-detail-column">
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Vizišu skaits pēdējās 30 dienās: {{ visitations_month }}</span>
+                </div>
+
+                {% if no_visitations %}
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Pēdējas vizītes detaļas:</span>
+                    <div class="client-detail-value">Nav atrasti vizītes šim klientam.</div>
+                </div>
+                {% else %}
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Pēdējas vizītes detaļas:</span>
+                    <div class="client-detail-value"><b>Datums:</b> {{ latest_visitation.date_time }}</div>
+                    <div class="client-detail-value"><b>Statuss:</b> {{ latest_visitation.status}}</div>
+                </div>
+            </div>
+            <div class="client-detail-column">
+                <div class="client-detail-group">
+                    <span class="client-detail-label">Pēdējas vizītes pakalpojum{% if latest_visitation.services|length > 1 %}i{% else %}s{% endif %}:</span>
+                    {% for pak in latest_visitation.services %}
+                    {% if latest_visitation.services|length > 1 %}
+                    <div class="client-detail-value"><b>{{ forloop.counter }}. pakalpojums</b>{% endif %}
+                        <div class="client-detail-value"><b>Nosaukums</b>: {{ pak.service_catalogue }}</div>
+                        <div class="client-detail-value"><b>Terapeits</b>: {{ pak.therapist }}</div>
+                        <div class="client-detail-value"><b>Laiks</b>: {{ pak.time }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

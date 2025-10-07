@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Atskaites{% endblock %}
+
+{% block additional_headers %}
+{% load static %}
+<script src="{% static 'javascript/reports.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="report-form-container">
+  <h2>Izveidot atskaiti</h2>
+  <form method="post" action="{% url 'generate_report' %}">
+    {% csrf_token %}
+
+    {% if user.is_staff and not user.is_superuser and not user_is_therapist %}
+    <!-- Single date form for staff (non-superuser, non-therapist) -->
+    <div class="report-fields" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+      <div class="report-group" style="flex: 1;">
+        <label for="single_date">Datums</label>
+        <input type="text" name="single_date" id="single_date" class="form-control" required>
+      </div>
+      <!-- Hidden fields -->
+      <input type="hidden" name="start_date" id="start_date">
+      <input type="hidden" name="end_date" id="end_date">
+      <input type="hidden" name="report_view" id="report_view" value="visitation_view">
+    </div>
+    {% else %}
+    <!-- Date range form for superusers, therapist-staff, and regular users -->
+    <div class="report-fields" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+      <div class="report-group" style="flex: 1;">
+        {{ form.start_date.label_tag }}
+        {{ form.start_date }}
+      </div>
+      <div class="report-group" style="flex: 1;">
+        {{ form.end_date.label_tag }}
+        {{ form.end_date }}
+      </div>
+      <div class="report-group" style="flex: 1;">
+        {{ form.report_view.label_tag }}
+        {{ form.report_view }}
+        {% if not user.is_staff and not user.is_superuser or user_is_therapist %}
+        <input type="hidden" name="report_view_actual" value="therapist_view">
+        {% endif %}
+      </div>
+      <!-- Hidden field -->
+      <input type="hidden" name="single_date" id="single_date">
+    </div>
+    {% endif %}
+
+    <div class="date-presets">
+      <div class="date-presets-label">
+        <strong>Ātrie datumu filtri:</strong>
+      </div>
+      <div class="date-preset-buttons">
+        <button type="button" id="today-preset" class="btn btn-secondary">Šodien</button>
+        {% if not user.is_staff or user.is_superuser or user_is_therapist %}
+        <button type="button" id="prev-month-preset" class="btn btn-secondary">Iepriekšējais mēnesis</button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="report-buttons" style="margin-top: 15px;">
+      <button type="submit" class="button">Lejupielādēt atskaiti</button>
+    </div>
+  </form>
+</div>
+
+<!-- Preview Section -->
+<div id="previewSection" class="preview-section" style="display: block;">
+  <div class="preview-header">
+    <h3>Atskaites priekšskatījums</h3>
+    <button id="closePreview" class="close-preview-btn" style="display: none;">&times;</button>
+  </div>
+  <div id="sheetTabs" class="sheet-tabs"></div>
+  <div id="previewContent" class="preview-content" style="display: flex; justify-content: center; align-items: center; height: 100%;">
+    <div id="loadingMessage" style="text-align: center;font-size: 20px;">
+      {% if user.is_staff and not user.is_superuser and not user_is_therapist %}
+      Izvēlieties datumu, lai redzētu priekšskatījumu
+      {% elif not user.is_staff and not user.is_superuser or user_is_therapist %}
+      Izvēlieties datumus, lai redzētu priekšskatījumu
+      {% else %}
+      Izvēlieties datumu un atskaites veidu, lai redzētu priekšskatījumu
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+// Add user role flags for JavaScript
+window.userIsStaff = {{ user.is_staff|lower }};
+window.userIsSuperuser = {{ user.is_superuser|lower }};
+window.userIsTherapist = {{ user_is_therapist|default:"false"|lower }};
+
+// Initialize the flatpickr instances
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.userIsStaff && !window.userIsSuperuser && !window.userIsTherapist) {
+    // For staff (non-superuser, non-therapist)
+    flatpickr("#single_date", {
+      defaultDate: new Date(),
+      disableMobile: true,
+      dateFormat: "Y-m-d",
+      locale: "lv",
+    });
+  } else {
+    // For regular users, therapist-staff, and superusers
+    flatpickr("#end_date", {
+      dateFormat: "Y-m-d",
+      locale: "lv",
+      disableMobile: true,
+      defaultDate: new Date(),
+    });
+    flatpickr("#start_date", {
+      defaultDate: new Date(),
+      disableMobile: true,
+      dateFormat: "Y-m-d",
+      locale: "lv",
+    });
+
+    // Pre-select report view for regular users or therapist-staff
+    if ((!window.userIsStaff && !window.userIsSuperuser) || window.userIsTherapist) {
+      const reportViewSelect = document.getElementById('report_view');
+      if (reportViewSelect) {
+        reportViewSelect.value = 'therapist_view';
+      }
+    }
+  }
+});
+</script>
+{% endblock %}

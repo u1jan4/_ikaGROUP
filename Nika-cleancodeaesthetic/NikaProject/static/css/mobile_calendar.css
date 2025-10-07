@@ -1,0 +1,289 @@
+/* Mobile-specific styles */
+@media (max-width: 767px) {
+  /* Base container adjustments */
+  .container {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  /* Calendar container */
+  #calendar {
+    width: 100%;
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  /* Toolbar adjustments */
+  .fc-toolbar {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .fc-toolbar-title {
+    font-size: 1.1rem;
+    margin: 5px 0;
+  }
+
+  .fc-button {
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+  }
+.fc-view-harness.fc-view-harness-active {
+  height: 50rem !important;
+}
+  /* Hide the input completely */
+  .calendar-date-picker-input,
+  #calendar-date-picker {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Improve flatpickr mobile appearance */
+  .flatpickr-calendar {
+    width: min(280px, 90vw) !important;
+    font-size: 0.9em !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+    border: 2px solid #FF9B00 !important;
+    z-index: 9999 !important;
+  }
+
+  .flatpickr-months,
+  .flatpickr-weekdays {
+    background-color: #FF9B00 !important;
+  }
+
+.flatpickr-current-month input.cur-year,
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  color: #000 !important;
+  height:20px!important;
+  font-size: 1rem !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 5px;
+  margin: 0 2px;
+}
+
+
+span.flatpickr-weekday {
+margin-top: 10px;
+  color: #fff !important;
+  font-weight: bold;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months { background: var(--main-orange)!important; }
+
+  .flatpickr-day.selected,
+  .flatpickr-day.selected:hover {
+    background: #FF9B00 !important;
+    border-color: #FF9B00 !important;
+  }
+
+  .flatpickr-day {
+    height: 32px !important;
+    line-height: 32px !important;
+  }
+
+  /* Larger touch targets for days */
+  .flatpickr-day,
+  .flatpickr-prev-month,
+  .flatpickr-next-month {
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+
+  /* Improve header visibility */
+  .flatpickr-current-month {
+    padding: 8px 0 !important;
+  }
+  /* Ensure date picker button has no visible input */
+  .fc-datePicker-button {
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  /* Adjust toolbar left section to properly arrange buttons */
+  .fc-toolbar-chunk:first-child,
+  .fc-left {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+
+/* General header style fixes */
+.fc-col-header-cell {
+  padding: 2px 0;
+}
+.fc-col-header-cell-cushion {
+  font-size: 0.65rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  padding: 0 2px;
+}
+
+  .fc-col-header-cell-cushion {
+    font-size: 0 !important;
+    position: relative;
+    height: 20px;
+    display: block;
+    text-align: center;
+  }
+
+  /* Replace with single letters (Latvian initials) */
+  .fc-col-header th:nth-child(1) .fc-col-header-cell-cushion::after { content: "P"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(2) .fc-col-header-cell-cushion::after { content: "O"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(3) .fc-col-header-cell-cushion::after { content: "T"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(4) .fc-col-header-cell-cushion::after { content: "C"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(5) .fc-col-header-cell-cushion::after { content: "Pk"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(6) .fc-col-header-cell-cushion::after { content: "S"; font-size: 0.8rem; font-weight: bold; color: #444; }
+  .fc-col-header th:nth-child(7) .fc-col-header-cell-cushion::after { content: "Sv"; font-size: 0.8rem; font-weight: bold; color: #444; }s
+
+/* Make weekday headers plain black text, no underline or pointer cursor */
+  .fc-col-header-cell-cushion,
+  .fc-col-header-cell-cushion:visited,
+  .fc-col-header-cell-cushion:active,
+  .fc-col-header-cell-cushion:hover {
+    color: #000 !important;
+    text-decoration: none !important;
+    cursor: default !important;
+  }
+
+  .fc-col-header-cell a {
+    pointer-events: none !important;
+    color: #000 !important;
+    text-decoration: none !important;
+    cursor: default !important;
+  }
+
+/* Day cell adjustments */
+.fc-daygrid-day {
+  min-height: 30px !important;
+}
+.fc-daygrid-day-frame {
+  min-height: 30px !important;
+}
+.fc-daygrid-day-number {
+  font-size: 0.7rem;
+  padding: 1px;
+}
+
+  /* Day cell adjustments */
+  .fc-daygrid-day {
+    min-height: 30px !important;
+  }
+
+  .fc-daygrid-day-frame {
+    min-height: 30px !important;
+  }
+
+  .fc-daygrid-day-number {
+    font-size: 0.7rem;
+    padding: 1px;
+  }
+
+  /* Event items */
+  .fc-event {
+    font-size: 0.6rem;
+    padding: 0 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Status legend adjustments for mobile */
+  .status-legend-horizontal {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 0.7rem;
+    display: flex !important;
+    padding: 8px !important;
+    background-color: #f8f9fa !important;
+    border-radius: 4px !important;
+    margin-top: 10px !important;
+  }
+
+  .status-legend-item {
+    display: flex !important;
+    align-items: center !important;
+    margin-right: 8px !important;
+    margin-bottom: 5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Update status color indicator to vertical line for mobile */
+  .status-color-line {
+    width: 5px !important;
+    height: 14px !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+    margin-right: 5px !important;
+  }
+
+  /* Ensure status legend is visible on mobile */
+  .status-legend-vertical {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    background-color: #f8f9fa !important;
+    border-radius: 4px !important;
+    margin-top: 10px !important;
+  }
+
+  /* For very small screens */
+  @media (max-width: 400px) {
+    .fc-dayGridMonth-button {
+      display: inline-block;
+    }
+
+    /* Ensure status text is readable on very small screens */
+    .status-legend-item span {
+      font-size: 11px !important;
+    }
+  }
+  
+  /* FIX FOR MULTIPLE APPOINTMENTS IN SAME CELL */
+  /* Stack appointments vertically on mobile instead of side by side */
+  .appointment-cell {
+    height: auto !important;
+    min-height: var(--cell-height) !important;
+  }
+  
+  .appointment-cell .appointment {
+    position: relative !important;
+    width: 100% !important;
+    left: 0 !important;
+    margin: 1px 0 !important;
+    height: auto !important;
+    min-height: 22px !important;
+    max-height: none !important;
+    font-size: 0.75em !important;
+  }
+  
+  /* Adjust spacing for multiple appointments */
+  .appointment-cell .appointment + .appointment {
+    margin-top: 2px !important;
+  }
+  
+  /* Ensure text is readable */
+  .appointment-title, .appointment-time {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.9em !important;
+    line-height: 1.2 !important;
+  }
+}

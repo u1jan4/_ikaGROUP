@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Vizītes detaļa{% endblock %}
+{% block additional_headers %}
+{% load static %}
+<script id="visitation-detail-config" type="application/json">
+{
+  "isStaff": {{ request.user.is_staff|yesno:"true,false" }},
+  "userTherapistId": "{{ request.user.therapist.id|default:'' }}",
+  "isBreak": {{ is_break|yesno:"true,false" }},
+  "calendarUrl": "{% url 'kalendars' %}"
+}
+</script>
+<script src="{% static 'javascript/visitation_detail.js' %}"></script>
+{% endblock %}
+{% block content %}
+<button class="back-arrow-circle" onclick="window.history.back();">
+  <i class="fa-duotone fa-solid fa-circle-chevron-left" style="--fa-primary-color: #ffffff; --fa-secondary-color: #6c757d;"></i>
+</button>
+{% if is_break %}
+
+<div class="alert alert-info" style="margin-bottom: 2rem;">
+    <i class="fas fa-info-circle"></i>
+    Šis ir pārtraukums, un tā detaļas nevar tikt mainītas šajā skatā.
+    Lai pārvaldītu pārtraukumus, lūdzu dodieties uz <a href="{% url 'darba_laiki' %}" class="alert-link">Darba laiku sadaļu</a>.
+</div>
+{% endif %}
+
+<form method="post" id="visitation-form">
+  {% csrf_token %}
+    <div class="form">
+        <h2 id="header"></h2>
+  <div class="form-section">
+    <div class="row">
+      <div class="col-md-4 mb-1">
+        {{ form.client.label_tag }}
+        {{ form.client }}
+        {% if form.client.errors %}
+          <div class="text-danger small">{{ form.client.errors }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-4 mb-1">
+        {{ form.status.label_tag }}
+        {{ form.status }}
+        {% if form.status.errors %}
+          <div class="text-danger small">{{ form.status.errors }}</div>
+        {% endif %}
+      </div>
+      <div class="col-md-4 mb-1">
+        {{ form.payment_type.label_tag }}
+        {{ form.payment_type }}
+        {% if form.payment_type.errors %}
+          <div class="text-danger small">{{ form.payment_type.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-1">
+      {{ form.comments.label_tag }}
+      {{ form.comments }}
+      {% if form.comments.errors %}
+        <div class="text-danger small">{{ form.comments.errors }}</div>
+      {% endif %}
+    </div>
+  </div>
+    {% for key, val in form.errors.items %}
+        <div class="alert alert-danger">
+            <p>{{val}}</p>
+        </div>
+    {% endfor %}
+
+  <h2>Pakalpojumi</h2>
+  {{ formset.management_form }}
+  <div id="breaks-table-container" class="mt-4 table-scroll">
+        <table class="data-table ">
+            <thead>
+                <tr>
+              <th>Pakalpojums</th>
+              <th>Terapists</th>
+              <th>Laiks</th>
+              <th>Cena</th>
+              <th>Izmaksas</th>
+              <th>Ilgums</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% for sform in formset %}
+          <tr class="service-form-row"
+              {% if sform.instance.service_catalogue.name|lower == 'pārtraukums' or sform.instance.service_catalogue.category|lower == 'pārtraukums' %}
+              data-is-break="true"
+              {% endif %}>
+              {% for hidden in sform.hidden_fields %}
+                {{ hidden }}
+              {% endfor %}
+              <td>
+                {{ sform.service_catalogue }}
+              </td>
+              <td>
+                {{ sform.therapist }}
+              </td>
+              <td>
+                {{ sform.date_time }}
+              </td>
+              <td>
+                {{ sform.service_price }}
+              </td>
+              <td>
+                {{ sform.service_cost }}
+              </td>
+              <td>
+                {{ sform.duration }}
+              </td>
+          </tr>
+          {% endfor %}
+      </tbody>
+  </table>
+  </div>
+  {% if price_warnings %}
+  <div class="alert alert-warning">
+    <ul>
+      {% for warning in price_warnings %}
+        <li>{{ warning }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Room availability warning alert (added for JS compatibility) -->
+  <div id="room-availability-warning" class="alert alert-warning" style="display: none;">
+    <span id="warning-message"></span>
+  </div>
+
+  {% if not is_break %}
+    <button type="submit" class="button">Saglabāt izmaiņas</button>
+  {% endif %}
+    </div>
+</form>
+<script>
+flatpickr("#id_date_time", {
+   enableTime: true,
+   dateFormat: "Y-m-d H:i",
+   minuteIncrement: 5,
+   time_24hr: true,
+   locale: "lv",
+   disableMobile: true
+});
+</script>
+{% endblock %}

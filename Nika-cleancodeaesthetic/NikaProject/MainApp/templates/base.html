@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_orange.css">
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/lv.js"></script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/mobile_calendar.css' %}"media="only screen and (max-width: 767px)">
+    <link rel="stylesheet" href="{% static 'css/calendar.css' %}" media="only screen and (min-width: 768px)">
+    <link rel="stylesheet" href="{% static 'css/mobile_style.css' %}" media="only screen and (max-width: 767px)">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" media="only screen and (min-width: 768px)">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {% block additional_headers %}{% endblock %}
+</head>
+
+<body>
+
+<div style="position: absolute; top: 30px; right: 32px; z-index: 1000;">
+    {% if user.is_staff or user.is_superuser %}
+    <a href="{% url 'admin:index' %}" class="btn btn-secondary">Admin</a>
+    {% endif %}
+    <a href="{% url 'logout' %}"  class="btn btn-danger">Izrakstīties</a>
+</div>
+
+<header class="header">
+    <div class="logo-header">
+        <div class="logo-box">
+            <img src="{% static 'images/logo.svg' %}" alt="Nika Logo" class="logo-img">
+        </div>
+        <div class="slogan-box">
+            <img src="{% static 'images/slogan.svg' %}" alt="Slogan" class="slogan-img">
+        </div>
+    </div>
+</header>
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+    <div class="container-fluid">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'kalendars' %}active{% endif %}"
+                   href="{% url 'kalendars' %}">Kalendārs</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'vizites' %}active{% endif %}"
+                   href="{% url 'vizites' %}">Vizīte</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'klientu_parvalde' %}active{% endif %}"
+                   href="{% url 'klientu_parvalde' %}">Klientu pārvalde</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'darba_laiki' %}active{% endif %}"
+                   href="{% url 'darba_laiki' %}">Darba laiki</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'reports_view' %}active{% endif %}"
+                   href="{% url 'reports_view' %}">Atskaites</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}"
+    ">
+    {{ message }}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+
+<script>
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

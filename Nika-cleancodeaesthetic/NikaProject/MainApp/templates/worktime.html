@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Darba Laiki{% endblock %}
+
+{% block additional_headers %}
+{% load static %}
+<script src="{% static 'javascript/worktime.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="form-section mt-5">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {{ form.service_catalogue }}
+        {{ form.client_id }}
+        {{ form.service_price }}
+        {{ form.service_cost }}
+
+        <h4>Pievienot pārtraukumu</h4>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group mb-3">
+                    {{ form.therapist.label_tag }}
+                    {{ form.therapist }}
+                    {% if form.therapist.errors %}
+                    <div class="text-danger">{{ form.therapist.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-group mb-3">
+                    {{ form.date.label_tag }}
+                    {{ form.date}}
+                    {% if form.date.errors %}
+                    <div class="text-danger">{{ form.date.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group mb-3">
+                    {{ form.start_time.label_tag }}
+                    {{ form.start_time }}
+                    {% if form.start_time.errors %}
+                    <div class="text-danger">{{ form.start_time.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group mb-3">
+                    {{ form.end_time.label_tag }}
+                    {{ form.end_time }}
+                    {% if form.end_time.errors %}
+                    <div class="text-danger">{{ form.end_time.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="form-check mb-3">
+                {{ form.repeat }}
+                {{ form.repeat.label_tag }}
+                {% if form.repeat.errors %}
+                <div class="text-danger">{{ form.repeat.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group mb-3" id="repeat-until-group" style="display:none">
+                <div class="form-control-pair">
+                    {{ form.repeat_unit.label_tag }}
+                    {{ form.repeat_unit }}
+                    {% if form.repeat_unit.errors %}
+                        <div class="text-danger">{{ form.repeat_unit.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-control-pair">
+                    {{ form.repeat_until.label_tag }}
+                    {{ form.repeat_until }}
+                    {% if form.repeat_until.errors %}
+                        <div class="text-danger">{{ form.repeat_until.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="button">Izveidot pārtraukumu</button>
+        </div>
+    </form>
+</div>
+
+{% if break_services %}
+<div class="form-section mt-5">
+    <h4>Esošie pārtraukumi</h4>
+
+    <!-- Filter Controls -->
+    <div class="filter-controls">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="filter-therapist">Fizioterapeits:</label>
+                <select id="filter-therapist" class="form-control" {% if not user.is_staff %}disabled{% endif %}>
+                    <option value="all" {% if not user.is_staff %}selected{% endif %}>{% if user.is_staff %}Visi{% else %}{{ user_therapist.name }} {{ user_therapist.surname }}{% endif %}</option>
+                    {% if user.is_staff %}
+                        {% for therapist in therapists %}
+                            <option value="{{ therapist.id }}">{{ therapist.name }} {{ therapist.surname }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-group mb-3">
+                    <label for="sort-by">Kārtot pēc:</label>
+                    <select id="sort-by" class="form-control">
+                        <option value="date-asc">Datums (augošs)</option>
+                        <option value="date-desc">Datums (dilstošs)</option>
+                        <option value="therapist">Fizioterapeits</option>
+                        <option value="duration">Ilgums</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group mb-3">
+                    <label for="group-by">Grupēt pēc:</label>
+                    <select id="group-by" class="form-control">
+                        <option value="none">Bez grupēšanas</option>
+                        <option value="therapist">Fizioterapeits</option>
+                        <option value="date">Datums</option>
+                        <option value="week">Nedēļa</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="date-from">No datuma:</label>
+                    <input type="date" id="date-from" class="form-control flatpickr-date">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="date-to">Līdz datumam:</label>
+                    <input type="date" id="date-to" class="form-control flatpickr-date">
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-12 text-center">
+                <button type="button" id="clear-filters" class="btn btn-secondary">Notīrīt filtrus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table of breaks -->
+    <div id="breaks-table-container" class="mt-4 table-scroll">
+        <table class="data-table breaks-table">
+            <thead>
+            <tr>
+                <th class="sortable" data-sort="therapist">Fizioterapeits</th>
+                <th class="sortable" data-sort="date">Datums</th>
+                <th class="sortable" data-sort="time">Laiks</th>
+                <th class="sortable" data-sort="duration">Ilgums</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="breaks-tbody">
+            {% for break in break_services %}
+            <tr class="break-row original-row"
+                data-therapist-id="{{ break.therapist.id }}"
+                data-therapist="{{ break.therapist.name }} {{ break.therapist.surname }}"
+                data-date="{{ break.date_time|date:'Y-m-d' }}"
+                data-time="{{ break.date_time|date:'H:i' }}"
+                data-datetime="{{ break.date_time|date:'Y-m-d H:i' }}"
+                data-duration="{{ break.duration_minutes|default:30 }}"
+                data-week="{{ break.date_time|date:'Y-W' }}"
+                data-id="{{ break.id }}"
+                data-sequence-id="{{ break.sequence_id|default:'' }}">
+                <td>{{ break.therapist.name }} {{ break.therapist.surname }}</td>
+                <td>{{ break.date_time|date:"d.m.Y" }}</td>
+                <td>{{ break.date_time|date:"H:i" }}</td>
+                <td>{{ break.duration_minutes|default:30 }} min</td>
+                <td>
+                    <form method="post" action="{% url 'darba_laiki_nodzest' break.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Set up variable for JavaScript to use
+    window.userIsTherapist = {% if not user.is_staff and user_therapist %}true{% else %}false{% endif %};
+
+    flatpickr(".flatpickr-time", {
+       enableTime: true,
+       noCalendar: true,
+       dateFormat: "H:i",
+       time_24hr: true,
+       minuteIncrement: 5,
+       locale: "lv",
+       disableMobile: true
+    });
+    flatpickr(".flatpickr-date", {
+      dateFormat: "Y-m-d",
+      locale: "lv",
+      disableMobile: true
+    });
+</script>
+{% endblock %}

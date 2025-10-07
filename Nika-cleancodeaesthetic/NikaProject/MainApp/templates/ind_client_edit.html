@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Izmainīt {{ client.name }} {{ client.surname }} datus{% endblock %}
+
+{% block content %}
+<button class="back-arrow-circle" onclick="window.history.back();">
+  <i class="fa-duotone fa-solid fa-circle-chevron-left" style="--fa-primary-color: #ffffff; --fa-secondary-color: #6c757d;"></i>
+</button>
+
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">
+    {% for error in form.non_field_errors %}
+      {{ error }}
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+  <h2>Labot klienta datus</h2>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="form-section">
+      <div class="row">
+        {% for field in form.visible_fields %}
+          {% if field.name != 'description' %}
+            <div class="col-md-6 mb-3">
+              {{ field.label_tag }}
+              {% if field.field.required %}
+                <span class="required-asterisk">*</span>
+              {% endif %}
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small">{{ field.errors }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.description.label_tag }}
+        {{ form.description }}
+        {% if form.description.errors %}
+          <div class="text-danger small">{{ form.description.errors }}</div>
+        {% endif %}
+        <h6>* - Obligātie laukumi</h6>
+      </div>
+
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+    </div>
+
+<div class="button-group">
+  <button type="submit" class="button button-success">Saglabāt izmaiņas</button>
+  <!-- Cancel button removed, using back arrow instead -->
+</div>
+
+  </form>
+
+{% endblock %}
